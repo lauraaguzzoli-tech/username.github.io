@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Quiz — Communication Interne Responsable</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap');
+
+  :root{
+    --navy:#1F2555;
+    --navy-deep:#12163A;
+    --lavender:#C9C3F5;
+    --lavender-soft:#EDEBFA;
+    --sage:#4A7A5C;
+    --sage-soft:#E3EEE6;
+    --bg:#EDEEF2;
+    --card:#FFFFFF;
+    --ink:#1D1F2B;
+    --muted:#6B6E80;
+    --danger:#B5432F;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; padding:0;
+    font-family:'IBM Plex Sans',sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    display:flex; justify-content:center;
+    padding:32px 16px;
+  }
+  .app{width:100%; max-width:640px;}
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px; letter-spacing:.12em; text-transform:uppercase;
+    color:var(--navy); font-weight:500; margin-bottom:6px;
+  }
+  h1{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:28px; font-weight:700; line-height:1.15;
+    color:var(--navy-deep); margin:0 0 6px;
+  }
+  .sub{color:var(--muted); font-size:14px; margin:0 0 24px; line-height:1.5;}
+
+  .progress-track{
+    height:6px; background:var(--lavender-soft); border-radius:99px; overflow:hidden; margin-bottom:28px;
+  }
+  .progress-fill{
+    height:100%; background:var(--navy); border-radius:99px;
+    transition:width .35s ease;
+  }
+
+  .card{
+    background:var(--card); border-radius:16px; padding:28px;
+    box-shadow:0 1px 2px rgba(18,22,58,.06), 0 8px 24px rgba(18,22,58,.06);
+  }
+  .qtag{
+    display:inline-block; font-family:'IBM Plex Mono',monospace; font-size:11px;
+    color:var(--navy); background:var(--lavender-soft); padding:4px 10px; border-radius:99px;
+    margin-bottom:14px; font-weight:500;
+  }
+  .qtext{
+    font-family:'Space Grotesk',sans-serif; font-size:19px; font-weight:600;
+    line-height:1.35; margin:0 0 20px; color:var(--navy-deep);
+  }
+  .options{display:flex; flex-direction:column; gap:10px;}
+  .opt{
+    text-align:left; border:1.5px solid #E1E2EA; background:#FAFAFC;
+    border-radius:10px; padding:14px 16px; font-size:15px; font-family:inherit;
+    color:var(--ink); cursor:pointer; transition:.15s ease; line-height:1.4;
+  }
+  .opt:hover:not(:disabled){border-color:var(--navy); background:var(--lavender-soft);}
+  .opt:focus-visible{outline:2px solid var(--navy); outline-offset:2px;}
+  .opt.correct{border-color:var(--sage); background:var(--sage-soft); font-weight:600;}
+  .opt.wrong{border-color:var(--danger); background:#FBEAE6;}
+  .opt:disabled{cursor:default;}
+
+  .feedback{
+    margin-top:16px; padding:14px 16px; border-radius:10px; font-size:14px; line-height:1.5;
+    background:var(--lavender-soft); color:var(--navy-deep); display:none;
+  }
+  .feedback.show{display:block;}
+
+  .nav{display:flex; justify-content:flex-end; margin-top:22px;}
+  .btn{
+    font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:15px;
+    background:var(--navy); color:#fff; border:none; border-radius:10px;
+    padding:12px 22px; cursor:pointer; transition:.15s ease;
+  }
+  .btn:hover{background:var(--navy-deep);}
+  .btn:disabled{background:#C7C9D6; cursor:not-allowed;}
+  .btn:focus-visible{outline:2px solid var(--navy); outline-offset:2px;}
+
+  .result{text-align:center; padding:12px 0;}
+  .result .score{
+    font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:56px;
+    color:var(--navy-deep); line-height:1;
+  }
+  .result .label{color:var(--muted); font-size:14px; margin-top:6px; margin-bottom:22px;}
+  .result-msg{
+    background:var(--sage-soft); color:#2C4A38; border-radius:10px; padding:16px;
+    font-size:14px; line-height:1.5; margin-bottom:20px; text-align:left;
+  }
+  .recap{text-align:left; margin-top:8px;}
+  .recap-item{
+    display:flex; gap:10px; padding:10px 0; border-bottom:1px solid #EEEFF4; font-size:13.5px;
+  }
+  .recap-item:last-child{border-bottom:none;}
+  .dot{width:8px; height:8px; border-radius:50%; flex-shrink:0; margin-top:6px;}
+  .dot.ok{background:var(--sage);}
+  .dot.ko{background:var(--danger);}
+  .restart{margin-top:20px;}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="eyebrow">Module — Communication Interne Responsable</div>
+  <h1>Quiz : numérique responsable &amp; IA</h1>
+  <p class="sub">12 questions pour tester vos connaissances sur l'éco-conception numérique et l'usage responsable de l'IA générative.</p>
+
+  <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+
+  <div class="card" id="quizCard"></div>
+</div>
+
+<script>
+const questions = [
+  {tag:"Empreinte numérique", q:"Quelle part de l'impact environnemental d'un terminal numérique est liée à sa fabrication ?", options:["20 %","60 %","90 %"], correct:1, feedback:"60 % de l'impact d'un terminal se joue lors de sa fabrication : produire un appareil pollue plus que son usage quotidien."},
+  {tag:"Éco-conception", q:"Quel pourcentage des leviers de réduction d'impact se joue dès la conception d'un service numérique ?", options:["30 %","50 %","70 %"], correct:2, feedback:"70 % des leviers de réduction d'impact se jouent dès la conception : penser sobre dès le départ change tout."},
+  {tag:"Bonnes pratiques", q:"Quel outil permet de vérifier le temps de chargement d'un site web ?", options:["Squoosh","Lighthouse (Google)","Canva"], correct:1, feedback:"Lighthouse (Google) audite la performance et le poids d'un site. Squoosh sert lui à compresser les images."},
+  {tag:"Bonnes pratiques", q:"Que privilégier pour réduire l'impact d'une connexion internet ?", options:["La 5G","La fibre ou l'ADSL","Le partage de connexion mobile"], correct:1, feedback:"La fibre ou l'ADSL consomment moins d'électricité que les réseaux mobiles pour un usage équivalent."},
+  {tag:"Recyclage", q:"Quel est le taux de collecte des smartphones pour recyclage en France ?", options:["5 %","35 %","65 %"], correct:0, feedback:"Seulement 5 % des smartphones sont collectés pour recyclage, malgré 80 % de matériaux recyclables."},
+  {tag:"Éco-conception", q:"Que signifie la « règle des 3U » en éco-conception ?", options:["Utile, Utilisable, Utilisé","Unique, Universel, Urgent","Ultra-léger, UX, Upload"], correct:0, feedback:"Utile, Utilisable, Utilisé : un service numérique doit répondre aux trois avant d'être développé."},
+  {tag:"IA générative", q:"Que désigne une « hallucination » en IA générative ?", options:["Un bug d'affichage","Une réponse plausible mais non vérifiée","Une panne serveur"], correct:1, feedback:"L'IA générative repose sur un modèle de probabilité : elle peut produire une réponse plausible mais fausse."},
+  {tag:"Cadre légal", q:"Quel texte européen encadre l'usage de l'IA ?", options:["Le RGPD","L'AI Act","La loi Toubon"], correct:1, feedback:"L'AI Act encadre désormais l'usage de l'intelligence artificielle au sein de l'Union européenne."},
+  {tag:"IA & sobriété", q:"Quelle action consomme le plus d'énergie ?", options:["Générer une image par IA","Corriger l'orthographe par IA","Traduire un texte par IA"], correct:0, feedback:"Générer des visuels consomme bien plus d'énergie qu'une fonctionnalité ciblée comme la correction ou la traduction."},
+  {tag:"Boussole de l'IA", q:"Parmi les 7 points de la boussole de l'IA, lequel concerne le respect des droits des créateurs ?", options:["Transparence","Propriété intellectuelle","Cadre éthique"], correct:1, feedback:"La propriété intellectuelle est l'un des 7 points clés de la boussole de l'IA imaginée par CAP'COM."},
+  {tag:"Vérification", q:"Avant de publier un contenu généré par IA, que faut-il impérativement faire ?", options:["Rien, l'IA est fiable","Vérifier systématiquement le contenu","Le publier rapidement pour gagner du temps"], correct:1, feedback:"Le contrôle des contenus est l'un des 7 points de la boussole : toute production IA doit être vérifiée."},
+  {tag:"IA & sobriété", q:"Quelle alternative privilégier à la génération d'image par IA ?", options:["Une banque d'images existante","Une image floutée","Aucune alternative"], correct:0, feedback:"Les banques d'images existantes évitent une génération coûteuse en énergie — et on peut même questionner l'utilité de l'image."}
+];
+
+let current = 0;
+let score = 0;
+const answers = [];
+
+const card = document.getElementById('quizCard');
+const fill = document.getElementById('progressFill');
+
+function renderQuestion(){
+  fill.style.width = (current/questions.length*100) + '%';
+  const item = questions[current];
+  card.innerHTML = `
+    <span class="qtag">${item.tag} · ${current+1}/${questions.length}</span>
+    <p class="qtext">${item.q}</p>
+    <div class="options" id="options"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="nav"><button class="btn" id="nextBtn" disabled>Suivant</button></div>
+  `;
+  const optWrap = document.getElementById('options');
+  item.options.forEach((opt, i) => {
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.textContent = opt;
+    b.onclick = () => selectAnswer(i);
+    optWrap.appendChild(b);
+  });
+}
+
+function selectAnswer(i){
+  const item = questions[current];
+  const opts = document.querySelectorAll('.opt');
+  opts.forEach((el, idx) => {
+    el.disabled = true;
+    if(idx === item.correct) el.classList.add('correct');
+    if(idx === i && i !== item.correct) el.classList.add('wrong');
+  });
+  const isCorrect = i === item.correct;
+  if(isCorrect) score++;
+  answers.push(isCorrect);
+  const fb = document.getElementById('feedback');
+  fb.textContent = item.feedback;
+  fb.classList.add('show');
+  document.getElementById('nextBtn').disabled = false;
+  document.getElementById('nextBtn').onclick = nextQuestion;
+}
+
+function nextQuestion(){
+  current++;
+  if(current < questions.length){
+    renderQuestion();
+  } else {
+    renderResult();
+  }
+}
+
+function renderResult(){
+  fill.style.width = '100%';
+  const pct = Math.round(score/questions.length*100);
+  let msg;
+  if(pct >= 80) msg = "Excellent niveau de maîtrise ! Vous connaissez bien les enjeux du numérique et de l'IA responsables.";
+  else if(pct >= 50) msg = "Bonne base, quelques points restent à consolider — relisez les feedbacks des questions ratées.";
+  else msg = "Le sujet mérite d'être revu en détail : reprenez les sections du module sur l'éco-conception et l'IA responsable.";
+
+  const recapHtml = questions.map((q, i) =>
+    `<div class="recap-item"><span class="dot ${answers[i] ? 'ok':'ko'}"></span><span>${q.q}</span></div>`
+  ).join('');
+
+  card.innerHTML = `
+    <div class="result">
+      <div class="score">${score}/${questions.length}</div>
+      <div class="label">bonnes réponses (${pct}%)</div>
+      <div class="result-msg">${msg}</div>
+      <div class="recap">${recapHtml}</div>
+      <div class="restart"><button class="btn" onclick="location.reload()">Recommencer le quiz</button></div>
+    </div>
+  `;
+}
+
+renderQuestion();
+</script>
+</body>
+</html>
